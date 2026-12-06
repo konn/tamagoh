@@ -24,7 +24,7 @@ source-repository-package
 source-repository-package
   type: git
   location: https://github.com/konn/haskell-codspeed.git
-  tag: 2f04e8cce92932215c1c6b80f4737328ac2f2d3b
+  tag: bb95e640c52944077d5d12272f6e442aef40e172
 
 allow-newer:
   falsify:*,
@@ -38,12 +38,6 @@ constraints: falsify <0.4
 package pure-borrow
   tests: False
   benchmarks: False
-
--- haskell-codspeed's vendored Zig-generated instrument-hooks/cbits/core.c
--- writes `static zig_noreturn void ...`, which fails under GCC 15's default
--- C23 mode (-std=gnu23, shipped with Ubuntu 26.04).
-package haskell-codspeed
-  ghc-options: -optc-std=gnu17
 
 package hashable
   flags: +arch-native
