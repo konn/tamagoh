@@ -19,7 +19,7 @@
 
 module Control.Monad.Borrow.Pure.Orphans () where
 
-import Control.Monad.Borrow.Pure.Lifetime.Token.Internal
+import Control.Monad.Borrow.Pure.Lifetime.Token.Unsafe (LinearOnly (..), LinearOnlyWitness (..))
 import Data.Array.Mutable.Linear qualified as LA
 import Data.Semigroup qualified as Sem
 import Data.Strict.Maybe qualified as Strict

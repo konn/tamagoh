@@ -40,7 +40,7 @@ common defaults
   build-depends:
     linear-array-extra,
     linear-base,
-    pure-borrow,
+    pure-borrow >=0.2,
     vector,
 
 library
@@ -200,7 +200,7 @@ library benchmark-utils
     hegg,
     lens,
     linear-base,
-    pure-borrow,
+    pure-borrow >=0.2,
     recursion-schemes,
     tamagoh,
     unordered-containers,

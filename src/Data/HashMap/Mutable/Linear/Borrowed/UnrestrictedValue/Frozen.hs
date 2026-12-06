@@ -41,6 +41,7 @@ import Control.Monad.Borrow.Pure.Experimental.Loop (IndexedFold)
 import Data.Function ((&))
 import Data.HashMap.Mutable.Linear.Borrowed.UnrestrictedValue (HashMapUr, Keyed)
 import Data.HashMap.RobinHood.Mutable.Linear qualified as RawLin
+import Data.HashMap.RobinHood.Mutable.Linear.Borrow qualified as BorPub
 import Data.HashMap.RobinHood.Mutable.Linear.Borrow.Internal qualified as Bor
 import Data.Ref.Linear qualified as Ref
 import Prelude.Linear (unur)
@@ -51,7 +52,7 @@ import Prelude hiding (lookup)
 newtype ImmutableHashMapUr k v = ImmutableHashMapUr (RawLin.HashMap k v)
 
 empty :: Int -> Linearly %1 -> Ur (ImmutableHashMapUr k v)
-empty n lin = Unsafe.toLinear Ur (ImmutableHashMapUr (RawLin.new n lin))
+empty n lin = freeze (BorPub.empty n lin)
 
 {-# INLINE unsafeFreeze #-}
 unsafeFreeze :: Share α (Bor.HashMap k v) %m -> Ur (ImmutableHashMapUr k v)
@@ -62,11 +63,15 @@ unsafeFreeze (UnsafeAlias (Bor.HashMap ref)) =
 freeze :: HashMapUr k v %1 -> Ur (ImmutableHashMapUr k v)
 freeze (Bor.HashMap ref) = Unsafe.toLinear Ur (ImmutableHashMapUr (Ref.free ref))
 
+-- SAFETY: 'ImmutableHashMapUr' wraps a frozen, never-mutated 'RawLin.HashMap',
+-- so treating it as a read-only 'Share' for the duration of 'runBO_' and
+-- cloning it via 'Clone' produces an independent mutable copy on every call at -O2.
 {-# INLINE thaw #-}
 thaw :: ImmutableHashMapUr k v -> Linearly %1 -> HashMapUr k v
-thaw (ImmutableHashMapUr hm) =
-  dup hm PL.& \(!_, !hm') ->
-    Bor.HashMap PL.. Ref.new hm'
+thaw (ImmutableHashMapUr hm) lin =
+  PL.dup lin PL.& \(lin1, lin2) ->
+    let %1 !hm' = runBO_ lin1 (clone (UnsafeAlias hm))
+     in Bor.HashMap (Ref.new hm' lin2)
 
 {-# INLINE unsafeThaw #-}
 unsafeThaw :: ImmutableHashMapUr k v -> Linearly %1 -> HashMapUr k v
