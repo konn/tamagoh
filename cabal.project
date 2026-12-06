@@ -39,5 +39,11 @@ package pure-borrow
   tests: False
   benchmarks: False
 
+-- haskell-codspeed's vendored Zig-generated instrument-hooks/cbits/core.c
+-- writes `static zig_noreturn void ...`, which fails under GCC 15's default
+-- C23 mode (-std=gnu23, shipped with Ubuntu 26.04).
+package haskell-codspeed
+  ghc-options: -optc-std=gnu17
+
 package hashable
   flags: +arch-native
