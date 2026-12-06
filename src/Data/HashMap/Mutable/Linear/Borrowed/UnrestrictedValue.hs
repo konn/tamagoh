@@ -61,7 +61,6 @@ import Control.Monad.Borrow.Pure
 import Data.Function qualified as P
 import Data.HashMap.Mutable.Linear (Keyed)
 import Data.HashMap.RobinHood.Mutable.Linear.Borrow (
-  InsertPlan,
   alter,
   alterF,
   delete,
@@ -73,9 +72,16 @@ import Data.HashMap.RobinHood.Mutable.Linear.Borrow (
   take,
   take_,
   union,
-  unsafeInsertPrepared,
  )
 import Data.HashMap.RobinHood.Mutable.Linear.Borrow qualified as Raw
+-- SAFETY: Re-exported only for tamagoh's single-probe hashcons insertion path
+-- (Data.EGraph.Types.EGraph.addENode), where the table is never mutated between
+-- lookupForInsert and unsafeInsertPrepared.
+import Data.HashMap.RobinHood.Mutable.Linear.Borrow.Unsafe (
+  InsertPlan,
+  unsafeInsertPrepared,
+ )
+import Data.HashMap.RobinHood.Mutable.Linear.Borrow.Unsafe qualified as RawUnsafe
 import Data.List qualified as P
 import Prelude.Linear hiding (filter, insert, lookup, mapMaybe, take)
 import Text.Show.Borrowed (Display (..))
@@ -117,7 +123,7 @@ lookupForInsert ::
   k ->
   Borrow bk α (HashMapUr k v) %1 ->
   BO α (Ur (Either v (InsertPlan k)))
-lookupForInsert key = answering . Raw.lookupForInsert key
+lookupForInsert key = answering . RawUnsafe.lookupForInsert key
 
 -- * Iteration
 

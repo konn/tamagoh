@@ -63,7 +63,7 @@ module Data.UnionFind.Linear (
 
 import Control.Functor.Linear (asks, runReader)
 import Control.Functor.Linear qualified as Control
-import Control.Monad.Borrow.Pure.Lifetime.Token.Internal
+import Control.Monad.Borrow.Pure.Lifetime.Token (Linearly)
 import Control.Syntax.DataFlow qualified as DataFlow
 import Data.Array.Mutable.Linear.Unboxed qualified as Array
 import Data.Array.Mutable.Linear.Unboxed.Internal (UArray (..))

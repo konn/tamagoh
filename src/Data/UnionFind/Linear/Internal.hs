@@ -29,7 +29,7 @@ module Data.UnionFind.Linear.Internal (
 
 import Control.Monad.Borrow.Pure (Copyable)
 import Control.Monad.Borrow.Pure.Clone (Clone)
-import Control.Monad.Borrow.Pure.Lifetime.Token.Internal
+import Control.Monad.Borrow.Pure.Lifetime.Token.Unsafe (LinearOnly (..), LinearOnlyWitness (..))
 import Data.Array.Mutable.Linear.Unboxed (UArray)
 import Data.Hashable (Hashable)
 import Data.Ord.Linear qualified as Linear

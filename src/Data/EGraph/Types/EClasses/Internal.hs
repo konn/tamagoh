@@ -89,7 +89,12 @@ deriving via
   instance
     (Show1 l) => Display (Parents l)
 
-deriving anyclass instance (Dupable d) => Clone (EClass d l)
+deriving via
+  Generically (Parents l)
+  instance
+    Clone (Parents l)
+
+deriving anyclass instance (Clone d) => Clone (EClass d l)
 
 deriving via
   Generically (EClass d l)

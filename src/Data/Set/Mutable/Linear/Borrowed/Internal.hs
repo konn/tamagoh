@@ -42,7 +42,7 @@ import Prelude qualified as P
 This accepts only nonlinear keys only
 -}
 newtype Set k = Set (Ref (Raw.Set k))
-  deriving newtype (LinearOnly)
+  deriving newtype (LinearOnly, Clone)
 
 instance Consumable (Set k) where
   consume = \(Set ref) -> consume $ Ref.free ref
@@ -63,16 +63,6 @@ instance Dupable (Set k) where
 instance
   (Unsatisfiable ('ShowType (Set k) ':<>: 'Text " cannot be copied")) =>
   Copyable (Set k)
-
-instance Clone (Set k) where
-  -- NOTE: Contrary to HashMap, we do not need deep duplication here,
-  -- because Set only contains keys, and keys are nonlinear by convention.
-  clone = Unsafe.toLinear \(UnsafeAlias (Set !ref)) -> Control.do
-    !hm <- Control.pure $ Ref.free ref
-    case hm of
-      Raw.Set hm -> DataFlow.do
-        !hm' <- Unsafe.toLinear (\(!_, !hm') -> hm') $ dup hm
-        asksLinearly $! Set . Ref.new (Raw.Set hm')
 
 instance (Display k) => Display (Set k) where
   displayPrec _ bor = Control.do
